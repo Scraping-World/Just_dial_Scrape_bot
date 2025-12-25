@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JustDial Scraper - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Light Mode */
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --border-color: #e9ecef;
+            --accent-primary: #4f46e5;
+            --accent-hover: #4338ca;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #334155;
+            --accent-primary: #6366f1;
+            --accent-hover: #4f46e5;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+
+        .logo-text h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo-text p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Feature Selection */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .feature-option:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-primary);
+        }
+
+        .feature-option.active {
+            border-color: var(--accent-primary);
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(67, 56, 202, 0.1));
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--accent-primary);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .feature-label {
+            flex: 1;
+        }
+
+        .feature-label h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .feature-label p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Scrape Mode */
+        .scrape-mode-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .radio-option.active {
+            border-color: var(--accent-primary);
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(67, 56, 202, 0.1));
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        /* Auto Run Toggle */
+        .auto-run-section {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(67, 56, 202, 0.05));
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-top: 1.5rem;
+        }
+
+        .auto-run-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Run Bot Section */
+        .run-bot-section {
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 8px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            width: 100%;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-bar-wrapper {
+            background: var(--border-color);
+            border-radius: 8px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--info));
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .status-message.active {
+            display: flex;
+        }
+
+        .status-message.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .status-message.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        .status-icon {
+            font-size: 1.5rem;
+        }
+
+        .status-details {
+            flex: 1;
+        }
+
+        .status-details h4 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .status-details p {
+            font-size: 0.875rem;
+            opacity: 0.8;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Activity Log */
+        .activity-log {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-left: 3px solid var(--accent-primary);
+            border-radius: 4px;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .log-entry:hover {
+            background: var(--bg-primary);
+            transform: translateX(4px);
+        }
+
+        .log-entry.success {
+            border-left-color: var(--success);
+        }
+
+        .log-entry.error {
+            border-left-color: var(--error);
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .log-status {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .log-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .log-details {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        /* Animations */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .spinning {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+
+        .badge.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        /* URL Input */
+        .url-input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .url-input-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: var(--bg-primary);
+        }
+
+        .url-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Download Buttons */
+        .download-section {
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .download-section.active {
+            display: block;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-download {
+            flex: 1;
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-download:hover {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">JD</div>
+                <div class="logo-text">
+                    <h1>JustDial Scraper</h1>
+                    <p>Web Scraping Management System</p>
+                </div>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="theme-icon">🌙</span>
+                <span id="theme-text">Dark Mode</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Grid Layout -->
+        <div class="grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Feature Selection Card -->
+                <div class="card fade-in">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <span class="card-icon">🎯</span>
+                            Select What You Want to Scrape
+                        </h2>
+                    </div>
+                    <div class="feature-grid">
+                        <div class="feature-option" onclick="toggleFeature(this, 'keyword')">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="feature-keyword">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <div class="feature-label">
+                                <h3>🔍 Scrape by Keyword</h3>
+                                <p>Search businesses by keywords</p>
+                            </div>
+                        </div>
+
+                        <div class="feature-option" onclick="toggleFeature(this, 'location')">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="feature-location">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <div class="feature-label">
+                                <h3>📍 Scrape by Location</h3>
+                                <p>Filter by city or region</p>
+                            </div>
+                        </div>
+
+                        <div class="feature-option" onclick="toggleFeature(this, 'company')">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="feature-company">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <div class="feature-label">
+                                <h3>🏢 Scrape by Company</h3>
+                                <p>Target specific companies</p>
+                            </div>
+                        </div>
+
+                        <div class="feature-option" onclick="toggleFeature(this, 'phone')">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="feature-phone">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <div class="feature-label">
+                                <h3>📞 Phone Numbers Only</h3>
+                                <p>Extract contact numbers</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scraping Mode Card -->
+                <div class="card fade-in" style="margin-top: 2rem;">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <span class="card-icon">⚙️</span>
+                            Scraping Mode
+                        </h2>
+                    </div>
+                    <div class="scrape-mode-options">
+                        <label class="radio-option active" onclick="selectMode(this, 'phone-only')">
+                            <input type="radio" name="scrape-mode" value="phone-only" checked>
+                            <div class="feature-label">
+                                <h3>📱 Phone Numbers Only</h3>
+                                <p>Quick extraction of contact numbers</p>
+                            </div>
+                        </label>
+
+                        <label class="radio-option" onclick="selectMode(this, 'full-data')">
+                            <input type="radio" name="scrape-mode" value="full-data">
+                            <div class="feature-label">
+                                <h3>📊 Full Data Scraping</h3>
+                                <p>Complete business information including address, email, ratings, etc.</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Auto Run Toggle -->
+                    <div class="auto-run-section">
+                        <div class="auto-run-toggle">
+                            <div class="feature-label">
+                                <h3>🔄 Auto Run Bot</h3>
+                                <p>Automatically run bot on schedule</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="auto-run" onchange="toggleAutoRun(this)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Run Bot Card -->
+                <div class="card fade-in">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <span class="card-icon">🚀</span>
+                            Run Bot
+                        </h2>
+                    </div>
+                    <div class="run-bot-section">
+                        <!-- URL Input -->
+                        <div class="url-input-group">
+                            <label for="scrape-url">🔗 JustDial Business URL</label>
+                            <input
+                                type="text"
+                                id="scrape-url"
+                                class="url-input"
+                                placeholder="https://www.justdial.com/..."
+                                value="https://www.justdial.com/Coimbatore/Go-Green-Industries-Opposite-Vaiking-Industries-Sidco-Industrial-Estate/0422PX422-X422-200320170514-K5G8_BZDET"
+                            >
+                        </div>
+
+                        <button class="btn-primary" id="run-bot-btn" onclick="runBot()">
+                            <span id="btn-text">▶️ Start Scraping</span>
+                        </button>
+
+                        <!-- Progress -->
+                        <div class="progress-container" id="progress-container">
+                            <div class="progress-bar-wrapper">
+                                <div class="progress-bar" id="progress-bar"></div>
+                            </div>
+                            <p class="progress-text" id="progress-text">Bot is running... 0%</p>
+                        </div>
+
+                        <!-- Status Messages -->
+                        <div class="status-message success" id="success-message">
+                            <span class="status-icon">✅</span>
+                            <div class="status-details">
+                                <h4>Bot Run Successfully!</h4>
+                                <p id="success-details">Scraping completed</p>
+                            </div>
+                        </div>
+
+                        <div class="status-message error" id="error-message">
+                            <span class="status-icon">❌</span>
+                            <div class="status-details">
+                                <h4>Bot Failed - Try Again</h4>
+                                <p id="error-details">An error occurred during scraping</p>
+                            </div>
+                        </div>
+
+                        <!-- Stats -->
+                        <div class="stats-grid" id="stats-grid" style="display: none;">
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-records">0</span>
+                                <span class="stat-label">Records</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-time">0s</span>
+                                <span class="stat-label">Duration</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-status">-</span>
+                                <span class="stat-label">Status</span>
+                            </div>
+                        </div>
+
+                        <!-- Download Section -->
+                        <div class="download-section" id="download-section">
+                            <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.75rem; text-align: center;">
+                                📥 Download Results:
+                            </p>
+                            <div class="download-buttons">
+                                <a href="/api/download/json" class="btn-download" download>JSON</a>
+                                <a href="/api/download/excel" class="btn-download" download>Excel</a>
+                                <a href="/api/download/screenshot" class="btn-download" download>Screenshot</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Log Card -->
+                <div class="card fade-in" style="margin-top: 2rem;">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <span class="card-icon">📋</span>
+                            Activity Log
+                        </h2>
+                        <span class="badge warning" id="log-count">0 runs</span>
+                    </div>
+                    <div class="activity-log" id="activity-log">
+                        <p style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                            No activity yet. Start your first scraping run!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+            const currentTheme = body.getAttribute('data-theme');
+
+            if (currentTheme === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Light Mode';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.setAttribute('data-theme', 'light');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark Mode';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Load saved theme
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                toggleTheme();
+            }
+        });
+
+        // Toggle Feature
+        function toggleFeature(element, featureId) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            element.classList.toggle('active');
+        }
+
+        // Select Mode
+        function selectMode(element, mode) {
+            document.querySelectorAll('.radio-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            element.classList.add('active');
+            element.querySelector('input[type="radio"]').checked = true;
+        }
+
+        // Toggle Auto Run
+        function toggleAutoRun(checkbox) {
+            if (checkbox.checked) {
+                alert('Auto-run enabled! Bot will run automatically based on your schedule.');
+            }
+        }
+
+        // Run Bot
+        let runCount = 0;
+
+        async function runBot() {
+            const btn = document.getElementById('run-bot-btn');
+            const btnText = document.getElementById('btn-text');
+            const progressContainer = document.getElementById('progress-container');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const successMessage = document.getElementById('success-message');
+            const errorMessage = document.getElementById('error-message');
+            const statsGrid = document.getElementById('stats-grid');
+
+            // Get selected features
+            const selectedFeatures = [];
+            document.querySelectorAll('.feature-option.active').forEach(opt => {
+                const label = opt.querySelector('h3').textContent;
+                selectedFeatures.push(label);
+            });
+
+            if (selectedFeatures.length === 0) {
+                alert('Please select at least one scraping feature!');
+                return;
+            }
+
+            // Get scraping mode
+            const mode = document.querySelector('input[name="scrape-mode"]:checked').value;
+
+            // Hide previous messages
+            successMessage.classList.remove('active');
+            errorMessage.classList.remove('active');
+            statsGrid.style.display = 'none';
+
+            // Disable button
+            btn.disabled = true;
+            btnText.innerHTML = '<span class="spinning">⏳</span> Running...';
+
+            // Show progress
+            progressContainer.classList.add('active');
+
+            const startTime = new Date();
+            let progress = 0;
+
+            // Simulate progress
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+
+                progressBar.style.width = progress + '%';
+                progressText.textContent = `Bot is running... ${Math.floor(progress)}%`;
+
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                }
+            }, 300);
+
+            // Call real API
+            try {
+                // Get URL input
+                const urlInput = document.getElementById('scrape-url');
+                const url = urlInput.value.trim();
+
+                if (!url) {
+                    throw new Error('Please enter a JustDial URL');
+                }
+
+                if (!url.includes('justdial.com')) {
+                    throw new Error('Please enter a valid JustDial URL');
+                }
+
+                // Call the API
+                const response = await fetch('/api/scrape', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        features: selectedFeatures,
+                        mode: mode,
+                        url: url
+                    })
+                });
+
+                const result = await response.json();
+
+                clearInterval(progressInterval);
+                progressBar.style.width = '100%';
+                progressText.textContent = 'Bot is running... 100%';
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'Scraping failed');
+                }
+
+                // Use real data from API
+                const endTime = new Date();
+                const duration = result.duration;
+                const records = result.recordsScraped;
+
+                // Show success message
+                setTimeout(() => {
+                    progressContainer.classList.remove('active');
+                    successMessage.classList.add('active');
+
+                    document.getElementById('success-details').textContent =
+                        `Scraped ${records} records in ${duration}s`;
+
+                    // Show stats
+                    statsGrid.style.display = 'grid';
+                    document.getElementById('stat-records').textContent = records;
+                    document.getElementById('stat-time').textContent = duration + 's';
+                    document.getElementById('stat-status').textContent = '✓';
+
+                    // Show download section
+                    document.getElementById('download-section').classList.add('active');
+
+                    // Add to activity log
+                    addLogEntry({
+                        status: 'success',
+                        features: selectedFeatures.join(', '),
+                        mode: mode === 'phone-only' ? 'Phone Numbers Only' : 'Full Data',
+                        records: records,
+                        duration: duration,
+                        time: new Date()
+                    });
+
+                    // Re-enable button
+                    btn.disabled = false;
+                    btnText.innerHTML = '▶️ Start Scraping';
+                }, 500);
+
+            } catch (error) {
+                // Show error message
+                clearInterval(progressInterval);
+                progressContainer.classList.remove('active');
+                errorMessage.classList.add('active');
+
+                document.getElementById('error-details').textContent = error.message;
+
+                // Add error to activity log
+                addLogEntry({
+                    status: 'error',
+                    features: selectedFeatures.join(', '),
+                    mode: mode === 'phone-only' ? 'Phone Numbers Only' : 'Full Data',
+                    error: error.message,
+                    time: new Date()
+                });
+
+                // Re-enable button
+                btn.disabled = false;
+                btnText.innerHTML = '▶️ Start Scraping';
+            }
+        }
+
+        // Add Log Entry
+        function addLogEntry(data) {
+            const activityLog = document.getElementById('activity-log');
+            const logCount = document.getElementById('log-count');
+
+            runCount++;
+            logCount.textContent = `${runCount} run${runCount > 1 ? 's' : ''}`;
+
+            // Remove placeholder text
+            if (activityLog.querySelector('p')) {
+                activityLog.innerHTML = '';
+            }
+
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${data.status} fade-in`;
+
+            const timeStr = data.time.toLocaleTimeString();
+            const dateStr = data.time.toLocaleDateString();
+
+            if (data.status === 'success') {
+                logEntry.innerHTML = `
+                    <div class="log-header">
+                        <span class="log-status" style="color: var(--success);">✓ Success</span>
+                        <span class="log-time">${dateStr} ${timeStr}</span>
+                    </div>
+                    <div class="log-details">
+                        <strong>Mode:</strong> ${data.mode} |
+                        <strong>Records:</strong> ${data.records} |
+                        <strong>Duration:</strong> ${data.duration}s
+                        <br>
+                        <strong>Features:</strong> ${data.features}
+                    </div>
+                `;
+            } else {
+                logEntry.innerHTML = `
+                    <div class="log-header">
+                        <span class="log-status" style="color: var(--error);">✗ Failed</span>
+                        <span class="log-time">${dateStr} ${timeStr}</span>
+                    </div>
+                    <div class="log-details">
+                        <strong>Mode:</strong> ${data.mode}
+                        <br>
+                        <strong>Error:</strong> ${data.error}
+                        <br>
+                        <strong>Features:</strong> ${data.features}
+                    </div>
+                `;
+            }
+
+            activityLog.insertBefore(logEntry, activityLog.firstChild);
+
+            // Limit to 10 entries
+            const entries = activityLog.querySelectorAll('.log-entry');
+            if (entries.length > 10) {
+                activityLog.removeChild(entries[entries.length - 1]);
+            }
+        }
+    </script>
+</body>
+</html>
